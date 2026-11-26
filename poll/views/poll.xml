@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_polling" name="Polling" sequence="10"
+              groups="poll.group_poll_user" />
+    <menuitem id="menu_poll_question" name="Poll Questions"
+              parent="menu_polling" action="action_poll_question"
+              sequence="10" groups="poll.group_poll_user" />
+</odoo>
