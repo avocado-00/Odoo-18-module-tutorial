@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_poll_user" model="res.groups">
+        <field name="name">Poll User</field>
+    </record>
+
+    <record id="group_poll_admin" model="res.groups">
+        <field name="name">Poll Admin</field>
+        <field name="implied_ids" eval="[(4, ref('poll.group_poll_user'))]" />
+    </record>
+</odoo>
