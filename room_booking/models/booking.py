@@ -93,6 +93,8 @@ class RoomBooking(models.Model):
         if {"state", "name", "purpose", "resource_id", "start_datetime", "end_datetime"} & values.keys():
             for booking in self:
                 booking._sync_calendar_event()
+        if schedule_changed or values.get("state") == "confirmed":
+            self._schedule_start_reminders()
         return result
 
     def unlink(self):
@@ -197,7 +199,17 @@ class RoomBooking(models.Model):
             ("start_datetime", ">", now),
             ("start_datetime", "<=", cutoff),
         ])
-        for booking in bookings:
+        bookings._schedule_start_reminders()
+
+    def _schedule_start_reminders(self):
+        now = fields.Datetime.now()
+        cutoff = now + timedelta(minutes=30)
+        for booking in self.sudo().filtered(
+            lambda record: record.state == "confirmed"
+            and not record.reminder_sent
+            and record.start_datetime
+            and now < record.start_datetime <= cutoff
+        ):
             booking.activity_schedule(
                 "mail.mail_activity_data_todo",
                 user_id=booking.user_id.id,

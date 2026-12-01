@@ -10,7 +10,7 @@ An Odoo 18 addon for internal users to reserve shared rooms and equipment. The s
 - Booking lifecycle is enforced in the model: new bookings start as Requested; Requested can become Confirmed or Cancelled; Confirmed can become Cancelled or Completed. Cancelled and completed bookings no longer block future availability.
 - Confirming a booking creates or updates an Odoo Calendar event. Cancelling it removes the linked event.
 - Quick Book sends a natural-language request to a configurable OpenAI-compatible Chat Completions endpoint, then fills a review form. It never creates a booking until the user checks the extracted resource, title, purpose, and times and presses **Create Booking**.
-- A scheduled job checks every 15 minutes for confirmed bookings starting within 30 minutes. It schedules one Odoo to-do activity for the booking organizer and marks the reminder as sent.
+- A scheduled job checks every 15 minutes for confirmed bookings starting within 30 minutes. If a booking is confirmed within that window, its activity is created immediately. Each booking gets at most one Odoo to-do activity for its current start time; rescheduling removes the old reminder and resets the flag.
 - Booking messages and activities use Odoo's mail thread and activity system.
 
 ## Setup
