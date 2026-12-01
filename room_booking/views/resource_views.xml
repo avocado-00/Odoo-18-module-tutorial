@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_booking_resource_list" model="ir.ui.view">
+        <field name="name">room.booking.resource.list</field>
+        <field name="model">room.booking.resource</field>
+        <field name="arch" type="xml">
+            <list string="Resources">
+                <field name="name" />
+                <field name="resource_type" />
+                <field name="location" optional="show" />
+                <field name="capacity" optional="show" />
+                <field name="timezone" optional="hide" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+    <record id="view_booking_resource_form" model="ir.ui.view">
+        <field name="name">room.booking.resource.form</field>
+        <field name="model">room.booking.resource</field>
+        <field name="arch" type="xml">
+            <form string="Bookable Resource">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_room_booking)d" type="action" class="oe_stat_button" icon="fa-calendar" context="{'search_default_resource_id': id}">
+                            <field name="booking_count" widget="statinfo" string="Bookings" />
+                        </button>
+                    </div>
+                    <div class="oe_title"><label for="name" /><h1><field name="name" placeholder="e.g. Conference Room A" /></h1></div>
+                    <group>
+                        <group string="Resource details">
+                            <field name="resource_type" />
+                            <field name="location" />
+                            <field name="capacity" />
+                            <field name="active" />
+                        </group>
+                        <group string="Availability timezone and hours">
+                            <field name="timezone" placeholder="Asia/Bangkok" />
+                            <field name="availability_start" widget="float_time" />
+                            <field name="availability_end" widget="float_time" />
+                        </group>
+                    </group>
+                    <group string="Available days">
+                        <field name="monday" />
+                        <field name="tuesday" />
+                        <field name="wednesday" />
+                        <field name="thursday" />
+                        <field name="friday" />
+                        <field name="saturday" />
+                        <field name="sunday" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_booking_resource" model="ir.actions.act_window">
+        <field name="name">Resources</field>
+        <field name="res_model">room.booking.resource</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

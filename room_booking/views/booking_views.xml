@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_room_booking_search" model="ir.ui.view">
+        <field name="name">room.booking.search</field>
+        <field name="model">room.booking</field>
+        <field name="arch" type="xml">
+            <search string="Bookings">
+                <field name="name" />
+                <field name="resource_id" />
+                <field name="user_id" />
+                <filter name="upcoming" string="Upcoming" domain="[('start_datetime', '&gt;=', context_today())]" />
+                <filter name="requested" string="Requested" domain="[('state', '=', 'requested')]" />
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]" />
+                <filter name="my_bookings" string="My Bookings" domain="[('user_id', '=', uid)]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_resource" string="Resource" context="{'group_by': 'resource_id'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_start" string="Start Date" context="{'group_by': 'start_datetime:day'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_room_booking_list" model="ir.ui.view">
+        <field name="name">room.booking.list</field>
+        <field name="model">room.booking</field>
+        <field name="arch" type="xml">
+            <list string="Bookings" default_order="start_datetime asc" decoration-muted="state == 'cancelled'" decoration-success="state == 'confirmed'" decoration-info="state == 'requested'">
+                <field name="name" />
+                <field name="resource_id" />
+                <field name="start_datetime" />
+                <field name="end_datetime" />
+                <field name="user_id" optional="hide" />
+                <field name="state" widget="badge" />
+                <field name="activity_ids" widget="list_activity" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_room_booking_calendar" model="ir.ui.view">
+        <field name="name">room.booking.calendar</field>
+        <field name="model">room.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Resource Schedule" date_start="start_datetime" date_stop="end_datetime" color="resource_id" mode="week" event_open_popup="true">
+                <field name="name" />
+                <field name="resource_id" />
+                <field name="state" />
+                <field name="user_id" />
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_room_booking_form" model="ir.ui.view">
+        <field name="name">room.booking.form</field>
+        <field name="model">room.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'requested'" />
+                    <button name="action_cancel" type="object" string="Cancel Booking" invisible="state not in ('requested', 'confirmed')" />
+                    <button name="action_complete" type="object" string="Mark Completed" invisible="state != 'confirmed'" groups="room_booking.group_room_booking_manager" />
+                    <field name="state" widget="statusbar" statusbar_visible="requested,confirmed,completed,cancelled" readonly="1" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="e.g. Product planning meeting" readonly="state in ('cancelled', 'completed')" /></h1>
+                    </div>
+                    <group>
+                        <group string="Reservation">
+                            <field name="resource_id" readonly="state in ('cancelled', 'completed')" />
+                            <field name="user_id" readonly="1" />
+                            <field name="purpose" placeholder="What will this resource be used for?" readonly="state in ('cancelled', 'completed')" />
+                        </group>
+                        <group string="Schedule">
+                            <field name="start_datetime" readonly="state in ('cancelled', 'completed')" />
+                            <field name="end_datetime" readonly="state in ('cancelled', 'completed')" />
+                            <field name="duration_hours" widget="float_time" />
+                            <field name="calendar_event_id" readonly="1" invisible="not calendar_event_id" />
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="state != 'requested'">
+                        Your request is checked against this resource's weekly availability and other active bookings when it is saved.
+                    </div>
+                    <field name="reminder_sent" invisible="1" />
+                    <chatter />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_room_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">room.booking</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="search_view_id" ref="view_room_booking_search" />
+        <field name="context">{'search_default_upcoming': 1}</field>
+    </record>
+    <record id="action_room_booking_list_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1" />
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_room_booking_list" />
+        <field name="act_window_id" ref="action_room_booking" />
+    </record>
+    <record id="action_room_booking_calendar_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2" />
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_room_booking_calendar" />
+        <field name="act_window_id" ref="action_room_booking" />
+    </record>
+</odoo>

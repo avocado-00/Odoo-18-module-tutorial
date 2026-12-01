@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_booking_assistant_form" model="ir.ui.view">
+        <field name="name">room.booking.assistant.form</field>
+        <field name="model">room.booking.assistant</field>
+        <field name="arch" type="xml">
+            <form string="Quick Book">
+                <sheet>
+                    <div class="oe_title"><h1>Quick Book</h1></div>
+                    <div class="alert alert-info" role="alert">
+                        Describe the booking in plain language. AI will suggest the details; review them before anything is saved.
+                    </div>
+                    <group string="Your request">
+                        <field name="prompt" placeholder="Book Conference Room A tomorrow from 2 to 3 PM for a project review." />
+                        <field name="parse_message" readonly="1" invisible="not parse_message" />
+                    </group>
+                    <separator string="Review interpreted details" />
+                    <group>
+                        <group>
+                            <field name="resource_id" />
+                            <field name="booking_title" />
+                            <field name="purpose" />
+                        </group>
+                        <group>
+                            <field name="start_datetime" />
+                            <field name="end_datetime" />
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_parse" type="object" string="Interpret Request" class="btn-secondary" />
+                    <button name="action_open_resource_calendar" type="object" string="View Resource Schedule" class="btn-secondary" />
+                    <button name="action_create_booking" type="object" string="Create Booking" class="btn-primary" />
+                    <button string="Close" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_booking_assistant" model="ir.actions.act_window">
+        <field name="name">Quick Book</field>
+        <field name="res_model">room.booking.assistant</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_booking_assistant_form" />
+        <field name="target">new</field>
+    </record>
+</odoo>

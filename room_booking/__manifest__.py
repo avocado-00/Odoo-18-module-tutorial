@@ -1,0 +1,22 @@
+{
+    "name": "Room and Equipment Booking",
+    "version": "18.0.1.0.0",
+    "summary": "Reserve shared rooms and equipment without schedule conflicts",
+    "description": "Internal resource booking with availability checks, Calendar integration, an AI booking assistant, and activity reminders.",
+    "category": "Productivity/Calendar",
+    "author": "Aye Myo Myat",
+    "website": "https://github.com/avocado-00/Odoo-18-module-tutorial",
+    "license": "LGPL-3",
+    "depends": ["base", "mail", "calendar"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/ir_cron.xml",
+        "views/booking_views.xml",
+        "views/resource_views.xml",
+        "views/booking_assistant_views.xml",
+        "views/menu.xml",
+    ],
+    "application": True,
+    "installable": True,
+}
