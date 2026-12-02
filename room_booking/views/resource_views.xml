@@ -18,7 +18,7 @@
         <field name="name">room.booking.resource.form</field>
         <field name="model">room.booking.resource</field>
         <field name="arch" type="xml">
-            <form string="Bookable Resource">
+            <form js_class="room_booking_form" string="Bookable Resource">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="%(action_room_booking)d" type="action" class="oe_stat_button" icon="fa-calendar" context="{'search_default_resource_id': id}">

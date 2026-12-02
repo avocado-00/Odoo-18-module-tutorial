@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="room_booking.Form" t-inherit="web.FormView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-status-indicator']/t" position="before">
+            <button t-if="!env.inDialog" type="button" class="btn btn-secondary me-2"
+                    t-on-click="goBack">Back</button>
+        </xpath>
+    </t>
+    <t t-name="room_booking.FormStatus" t-inherit="web.FormStatusIndicator" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_form_status_indicator_buttons')]" position="attributes">
+            <attribute name="t-att-class">{ 'd-none': !displayButtons }</attribute>
+        </xpath>
+        <xpath expr="//button[@t-ref='save']" position="attributes">
+            <attribute name="class">o_form_button_save btn btn-primary me-1</attribute>
+            <attribute name="aria-label">Save</attribute>
+        </xpath>
+        <xpath expr="//button[@t-ref='save']/i" position="replace"><span>Save</span></xpath>
+        <xpath expr="//div[hasclass('o_form_status_indicator_buttons')]" position="after">
+            <span t-if="indicatorMode === 'saved'" role="status" class="text-success text-nowrap">
+                <i class="fa fa-check me-1" aria-hidden="true"/>Saved
+            </span>
+        </xpath>
+    </t>
+</templates>

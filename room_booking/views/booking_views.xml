@@ -65,7 +65,7 @@
         <field name="name">room.booking.form</field>
         <field name="model">room.booking</field>
         <field name="arch" type="xml">
-            <form string="Booking">
+            <form js_class="room_booking_form" string="Booking">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm"
                             class="btn-primary o_room_booking_primary" invisible="not id or state != 'requested'" />
