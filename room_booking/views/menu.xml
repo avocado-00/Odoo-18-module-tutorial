@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_room_booking_root" name="Resource Booking" sequence="35" groups="room_booking.group_room_booking_user" />
+    <menuitem id="menu_room_booking_root" name="Roots Booking" sequence="35" groups="room_booking.group_room_booking_user" />
     <menuitem id="menu_room_booking_bookings" name="Bookings" parent="menu_room_booking_root" action="action_room_booking" sequence="10" groups="room_booking.group_room_booking_user" />
     <menuitem id="menu_room_booking_quick_book" name="Quick Book" parent="menu_room_booking_root" action="action_booking_assistant" sequence="20" groups="room_booking.group_room_booking_user" />
     <menuitem id="menu_room_booking_resources" name="Resources" parent="menu_room_booking_root" action="action_booking_resource" sequence="30" groups="room_booking.group_room_booking_manager" />

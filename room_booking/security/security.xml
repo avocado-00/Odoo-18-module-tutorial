@@ -22,13 +22,13 @@
         <field name="perm_unlink" eval="False" />
     </record>
     <record id="rule_booking_write_own" model="ir.rule">
-        <field name="name">Booking users can edit their own bookings</field>
+        <field name="name">Booking users can create and edit their own bookings</field>
         <field name="model_id" ref="model_room_booking" />
         <field name="groups" eval="[(4, ref('room_booking.group_room_booking_user'))]" />
         <field name="domain_force">[('user_id', '=', user.id)]</field>
         <field name="perm_read" eval="False" />
         <field name="perm_write" eval="True" />
-        <field name="perm_create" eval="False" />
+        <field name="perm_create" eval="True" />
         <field name="perm_unlink" eval="False" />
     </record>
     <record id="rule_booking_manager_all" model="ir.rule">

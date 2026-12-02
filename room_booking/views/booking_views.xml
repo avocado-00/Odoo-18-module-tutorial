@@ -8,9 +8,14 @@
                 <field name="name" />
                 <field name="resource_id" />
                 <field name="user_id" />
-                <filter name="upcoming" string="Upcoming" domain="[('start_datetime', '&gt;=', context_today())]" />
+                <filter name="upcoming" string="Today &amp; Later"
+                        domain="[('start_datetime', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc())]" />
+                <separator />
                 <filter name="requested" string="Requested" domain="[('state', '=', 'requested')]" />
                 <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]" />
+                <filter name="completed" string="Completed" domain="[('state', '=', 'completed')]" />
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]" />
+                <separator />
                 <filter name="my_bookings" string="My Bookings" domain="[('user_id', '=', uid)]" />
                 <group expand="0" string="Group By">
                     <filter name="group_resource" string="Resource" context="{'group_by': 'resource_id'}" />
@@ -25,13 +30,18 @@
         <field name="name">room.booking.list</field>
         <field name="model">room.booking</field>
         <field name="arch" type="xml">
-            <list string="Bookings" default_order="start_datetime asc" decoration-muted="state == 'cancelled'" decoration-success="state == 'confirmed'" decoration-info="state == 'requested'">
-                <field name="name" />
+            <list string="Bookings" js_class="room_booking_list" default_order="start_datetime asc">
+                <header>
+                    <button name="%(action_booking_assistant)d" type="action" string="Quick Book" display="always" />
+                </header>
+                <field name="name" string="Booking" />
                 <field name="resource_id" />
-                <field name="start_datetime" />
-                <field name="end_datetime" />
+                <field name="start_datetime" string="Starts" options="{'show_seconds': False}" />
+                <field name="end_datetime" string="Ends" options="{'show_seconds': False}" />
                 <field name="user_id" optional="hide" />
-                <field name="state" widget="badge" />
+                <field name="state" widget="badge" string="Status"
+                       decoration-warning="state == 'requested'" decoration-success="state == 'confirmed'"
+                       decoration-info="state == 'completed'" decoration-muted="state == 'cancelled'" />
                 <field name="activity_ids" widget="list_activity" optional="hide" />
             </list>
         </field>
@@ -41,10 +51,12 @@
         <field name="name">room.booking.calendar</field>
         <field name="model">room.booking</field>
         <field name="arch" type="xml">
-            <calendar string="Resource Schedule" date_start="start_datetime" date_stop="end_datetime" color="resource_id" mode="week" event_open_popup="true">
+            <calendar string="Resource Schedule" js_class="room_booking_calendar"
+                      date_start="start_datetime" date_stop="end_datetime"
+                      color="resource_id" mode="week" event_open_popup="true" quick_create="false">
                 <field name="name" />
-                <field name="resource_id" />
-                <field name="state" />
+                <field name="resource_id" filters="1" />
+                <field name="state" string="Status" />
                 <field name="user_id" />
             </calendar>
         </field>
@@ -56,8 +68,10 @@
         <field name="arch" type="xml">
             <form string="Booking">
                 <header>
-                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'requested'" />
-                    <button name="action_cancel" type="object" string="Cancel Booking" invisible="state not in ('requested', 'confirmed')" />
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary o_room_booking_primary" invisible="not id or state != 'requested'" />
+                    <button name="action_cancel" type="object" string="Cancel Booking"
+                            confirm="Cancel this booking and release its time slot?" invisible="not id or state not in ('requested', 'confirmed')" />
                     <button name="action_complete" type="object" string="Mark Completed" invisible="state != 'confirmed'" groups="room_booking.group_room_booking_manager" />
                     <field name="state" widget="statusbar" statusbar_visible="requested,confirmed,completed,cancelled" readonly="1" />
                 </header>
@@ -68,23 +82,31 @@
                     </div>
                     <group>
                         <group string="Reservation">
-                            <field name="resource_id" readonly="state in ('cancelled', 'completed')" />
+                            <field name="resource_id" options="{'no_create': True}" readonly="state in ('cancelled', 'completed')" />
                             <field name="user_id" readonly="1" />
                             <field name="purpose" placeholder="What will this resource be used for?" readonly="state in ('cancelled', 'completed')" />
                         </group>
                         <group string="Schedule">
-                            <field name="start_datetime" readonly="state in ('cancelled', 'completed')" />
-                            <field name="end_datetime" readonly="state in ('cancelled', 'completed')" />
+                            <field name="start_datetime" string="Starts" options="{'show_seconds': False}" readonly="state in ('cancelled', 'completed')" />
+                            <field name="end_datetime" string="Ends" options="{'show_seconds': False}" readonly="state in ('cancelled', 'completed')" />
                             <field name="duration_hours" widget="float_time" />
                             <field name="calendar_event_id" readonly="1" invisible="not calendar_event_id" />
                         </group>
                     </group>
-                    <div class="alert alert-info" role="alert" invisible="state != 'requested'">
-                        Your request is checked against this resource's weekly availability and other active bookings when it is saved.
-                    </div>
-                    <field name="reminder_sent" invisible="1" />
-                    <chatter />
+                    <group string="Resource Schedule" invisible="not resource_id">
+                        <field name="schedule_hours" class="o_room_booking_schedule_hours" nolabel="1" colspan="2" />
+                        <div class="text-muted" colspan="2" invisible="schedule_booking_ids">No other reservations for this day.</div>
+                        <field name="schedule_booking_ids" nolabel="1" colspan="2" invisible="not schedule_booking_ids">
+                            <list create="false" edit="false" delete="false" open_form_view="false">
+                                <field name="name" string="Reserved" />
+                                <field name="start_datetime" string="Starts" options="{'show_seconds': False}" />
+                                <field name="end_datetime" string="Ends" options="{'show_seconds': False}" />
+                                <field name="state" widget="badge" string="Status" decoration-warning="state == 'requested'" decoration-success="state == 'confirmed'" />
+                            </list>
+                        </field>
+                    </group>
                 </sheet>
+                <chatter />
             </form>
         </field>
     </record>
@@ -95,6 +117,10 @@
         <field name="view_mode">list,calendar,form</field>
         <field name="search_view_id" ref="view_room_booking_search" />
         <field name="context">{'search_default_upcoming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bookings match these filters.</p>
+            <p>Choose New Booking to reserve a resource, or use Quick Book to describe your request.</p>
+        </field>
     </record>
     <record id="action_room_booking_list_view" model="ir.actions.act_window.view">
         <field name="sequence" eval="1" />

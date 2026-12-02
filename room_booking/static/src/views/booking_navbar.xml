@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//nav[hasclass('o_main_navbar')]" position="attributes">
+            <attribute name="t-att-class">{ o_roots_booking_navbar: currentApp?.xmlid === 'room_booking.menu_room_booking_root' }</attribute>
+        </xpath>
+    </t>
+</templates>

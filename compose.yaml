@@ -1,0 +1,42 @@
+name: room-booking
+
+services:
+  db:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_DB: room_booking
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${ROOM_BOOKING_DB_PASSWORD:-local-room-booking}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "odoo", "-d", "room_booking"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  odoo:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM odoo:18.0@sha256:061cb1cfb8c43528992c5bc3c8376867637156da8fe76ff36cd63b51069d68ec
+        COPY --chown=odoo:odoo room_booking /opt/tutorial-addons/room_booking
+    command: ["odoo", "--addons-path=/opt/tutorial-addons", "-d", "room_booking", "--db-filter=^room_booking$$", "--no-database-list"]
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${ROOM_BOOKING_DB_PASSWORD:-local-room-booking}
+      ROOM_BOOKING_OPENAI_API_KEY: ${ROOM_BOOKING_OPENAI_API_KEY:-}
+      ROOM_BOOKING_OPENAI_BASE_URL: ${ROOM_BOOKING_OPENAI_BASE_URL:-https://api.openai.com/v1/chat/completions}
+      ROOM_BOOKING_OPENAI_MODEL: ${ROOM_BOOKING_OPENAI_MODEL:-gpt-4o-mini}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ROOM_BOOKING_PORT:-8069}:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+
+volumes:
+  postgres-data:
+  odoo-data:

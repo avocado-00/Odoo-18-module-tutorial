@@ -1,0 +1,60 @@
+$roots-indigo: #4f5aa9;
+$roots-indigo-dark: #374583;
+$roots-indigo-light: #eff2fb;
+$roots-yellow: #ffca22;
+
+.o_main_navbar.o_roots_booking_navbar {
+    --NavBar-entry-color: #{$roots-indigo-dark};
+    --NavBar-brand-color: #{$roots-indigo};
+    --NavBar-entry-backgroundColor: #fff;
+    --NavBar-entry-backgroundColor--hover: #{$roots-indigo-light};
+    --NavBar-entry-backgroundColor--focus: #{$roots-indigo-light};
+    --NavBar-entry-backgroundColor--active: #{$roots-indigo-light};
+    --NavBar-entry-color--active: #{$roots-indigo-dark};
+
+    background: #fff;
+    border-bottom: 1px solid #e1e5f4;
+    box-shadow: 0 1px 3px rgba(55, 69, 131, 0.1);
+
+    .o_menu_brand {
+        font-weight: 700;
+    }
+}
+
+.btn.o_room_booking_primary {
+    --roots-action-text: #fff;
+    --roots-action-background: #{$roots-indigo};
+    --roots-action-hover: #{$roots-indigo-dark};
+
+    color: var(--roots-action-text);
+    background-color: var(--roots-action-background);
+    border-color: var(--roots-action-background);
+    border-radius: 50rem;
+    padding-inline: 1rem;
+
+    &.o_room_booking_new {
+        --roots-action-text: #252b45;
+        --roots-action-background: #{$roots-yellow};
+        --roots-action-hover: #efb911;
+    }
+
+    &:hover, &:active {
+        color: var(--roots-action-text);
+        background-color: var(--roots-action-hover);
+        border-color: var(--roots-action-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $roots-indigo;
+        outline-offset: 2px;
+    }
+}
+
+.o_room_booking_schedule_hours {
+    color: $roots-indigo-dark;
+    background-color: $roots-indigo-light;
+    border-inline-start: 3px solid $roots-yellow;
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    font-weight: 600;
+}

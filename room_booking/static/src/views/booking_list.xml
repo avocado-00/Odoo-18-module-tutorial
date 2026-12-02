@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="room_booking.BookingList" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_list_button_add')]" position="attributes">
+            <attribute name="class" add="o_room_booking_primary o_room_booking_new" separator=" " />
+        </xpath>
+        <xpath expr="//button[hasclass('o_list_button_add')]" position="replace" mode="inner">
+            New Booking
+        </xpath>
+    </t>
+</templates>

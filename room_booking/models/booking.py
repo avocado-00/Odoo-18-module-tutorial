@@ -1,25 +1,27 @@
 from datetime import timedelta
 
 import pytz
+from markupsafe import escape
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import format_datetime
+
+from .schedule_preview import ACTIVE_STATES, DAY_FIELDS
 
 
-ACTIVE_STATES = ("requested", "confirmed")
-DAY_FIELDS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+REMINDER_SUMMARY = "Room or equipment booking starts soon"
 
 
 class RoomBooking(models.Model):
     _name = "room.booking"
     _description = "Room and Equipment Booking"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "room.booking.schedule.preview"]
     _order = "start_datetime asc, id desc"
 
     name = fields.Char(string="Booking title", required=True, tracking=True)
     resource_id = fields.Many2one(
         "room.booking.resource", required=True, index=True, tracking=True,
-        domain="[('active', '=', True)]",
     )
     start_datetime = fields.Datetime(required=True, index=True, tracking=True)
     end_datetime = fields.Datetime(required=True, index=True, tracking=True)
@@ -59,13 +61,35 @@ class RoomBooking(models.Model):
     def create(self, vals_list):
         if any(values.get("state", "requested") != "requested" for values in vals_list):
             raise ValidationError("New bookings must begin in the Requested state.")
-        self._lock_resources(values.get("resource_id") for values in vals_list)
+        vals_list = [
+            dict(values, state="requested", calendar_event_id=False, reminder_sent=False)
+            for values in vals_list
+        ]
+        default_resource = False
+        if any("resource_id" not in values for values in vals_list):
+            default_resource = self.default_get(["resource_id"]).get("resource_id")
+        self._lock_resources(values.get("resource_id", default_resource) for values in vals_list)
         records = super().create(vals_list)
         return records
 
     def write(self, values):
+        if not self.env.su and {"calendar_event_id", "reminder_sent"} & values.keys():
+            raise AccessError(_("Odoo manages the linked Calendar event and reminder."))
+        if (
+            "user_id" in values
+            and values["user_id"] != self.env.uid
+            and not (self.env.su or self.env.user.has_group("room_booking.group_room_booking_manager"))
+        ):
+            raise AccessError(_("Only Booking Managers can assign bookings to another organizer."))
+
         schedule_changed = bool({"resource_id", "start_datetime", "end_datetime"} & values.keys())
+        organizer_changed = "user_id" in values
+        closes_booking = values.get("state") in ("cancelled", "completed")
         if "state" in values:
+            if values["state"] == "completed" and not (
+                self.env.su or self.env.user.has_group("room_booking.group_room_booking_manager")
+            ):
+                raise AccessError(_("Only Booking Managers can complete bookings."))
             allowed = {
                 "requested": {"confirmed", "cancelled"},
                 "confirmed": {"cancelled", "completed"},
@@ -78,26 +102,31 @@ class RoomBooking(models.Model):
                         _("This booking cannot move from %(old)s to %(new)s.",
                           old=booking.state, new=values["state"])
                     )
-        resource_ids = set(self.mapped("resource_id").ids)
-        if values.get("resource_id"):
-            resource_ids.add(values["resource_id"])
-        self._lock_resources(resource_ids)
-        if schedule_changed and "reminder_sent" not in values:
+        if schedule_changed or "state" in values:
+            self.check_access("write")
+            resource_ids = set(self.resource_id.ids)
+            if values.get("resource_id"):
+                resource_ids.add(values["resource_id"])
+            self._lock_resources(resource_ids)
+        if (schedule_changed or organizer_changed or closes_booking) and "reminder_sent" not in values:
             values = dict(values, reminder_sent=False)
         result = super().write(values)
-        if schedule_changed:
-            for booking in self:
-                booking.activity_ids.filtered(
-                    lambda activity: activity.summary == "Room or equipment booking starts soon"
-                ).sudo().unlink()
-        if {"state", "name", "purpose", "resource_id", "start_datetime", "end_datetime"} & values.keys():
+        if schedule_changed or organizer_changed or closes_booking:
+            todo = self.env.ref("mail.mail_activity_data_todo")
+            self.sudo().activity_ids.filtered(
+                lambda activity: activity.automated
+                and activity.activity_type_id == todo
+                and activity.summary == REMINDER_SUMMARY
+            ).unlink()
+        if {"state", "name", "purpose"} & values.keys() or schedule_changed or organizer_changed:
             for booking in self:
                 booking._sync_calendar_event()
-        if schedule_changed or values.get("state") == "confirmed":
+        if schedule_changed or organizer_changed or values.get("state") == "confirmed":
             self._schedule_start_reminders()
         return result
 
     def unlink(self):
+        self.check_access("unlink")
         self.mapped("calendar_event_id").sudo().unlink()
         return super().unlink()
 
@@ -112,6 +141,8 @@ class RoomBooking(models.Model):
                 continue
 
             resource = booking.resource_id
+            if not resource.active:
+                raise ValidationError(_("Choose an active resource for this booking."))
             zone = pytz.timezone(resource.timezone)
             start_local = pytz.UTC.localize(booking.start_datetime).astimezone(zone)
             end_local = pytz.UTC.localize(booking.end_datetime).astimezone(zone)
@@ -141,9 +172,11 @@ class RoomBooking(models.Model):
 
     @api.model
     def _lock_resources(self, resource_ids):
-        """Serialize competing reservations for the same resource in PostgreSQL."""
+        """Force a retry when a reservation's transaction has an older snapshot."""
         for resource_id in sorted({int(item) for item in resource_ids if item}):
-            self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (732184, resource_id))
+            self.env.cr.execute(
+                "UPDATE room_booking_resource SET id = id WHERE id = %s", (resource_id,)
+            )
 
     def action_confirm(self):
         for booking in self:
@@ -210,13 +243,20 @@ class RoomBooking(models.Model):
             and record.start_datetime
             and now < record.start_datetime <= cutoff
         ):
-            booking.activity_schedule(
+            timezone = booking.user_id.tz or "UTC"
+            reminder = booking.activity_schedule(
                 "mail.mail_activity_data_todo",
                 user_id=booking.user_id.id,
-                summary="Room or equipment booking starts soon",
-                note=(
-                    "%s starts at %s. Resource: %s."
-                    % (booking.name, booking.start_datetime, booking.resource_id.name)
+                date_deadline=fields.Date.context_today(
+                    booking.with_context(tz=timezone), timestamp=booking.start_datetime,
                 ),
+                summary=REMINDER_SUMMARY,
+                note=escape(_(
+                    "%(booking)s starts at %(start)s. Resource: %(resource)s.",
+                    booking=booking.name,
+                    start=format_datetime(booking.env, booking.start_datetime, tz=timezone, dt_format="long"),
+                    resource=booking.resource_id.name,
+                )),
             )
-            booking.write({"reminder_sent": True})
+            if reminder:
+                booking.reminder_sent = True

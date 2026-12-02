@@ -6,31 +6,43 @@
         <field name="arch" type="xml">
             <form string="Quick Book">
                 <sheet>
-                    <div class="oe_title"><h1>Quick Book</h1></div>
-                    <div class="alert alert-info" role="alert">
-                        Describe the booking in plain language. AI will suggest the details; review them before anything is saved.
-                    </div>
-                    <group string="Your request">
-                        <field name="prompt" placeholder="Book Conference Room A tomorrow from 2 to 3 PM for a project review." />
-                        <field name="parse_message" readonly="1" invisible="not parse_message" />
+                    <field name="preview_ready" invisible="1" />
+                    <group invisible="preview_ready">
+                        <field name="prompt" string="Booking request" placeholder="Book Conference Room A tomorrow from 2 to 3 PM for a project review." />
                     </group>
-                    <separator string="Review interpreted details" />
-                    <group>
+                    <div class="alert alert-info mb-3" role="status" invisible="not preview_ready or not parse_message">
+                        <field name="parse_message" nolabel="1" />
+                    </div>
+                    <group string="Review Booking" invisible="not preview_ready">
                         <group>
-                            <field name="resource_id" />
+                            <field name="resource_id" options="{'no_create': True, 'no_open': True}" />
                             <field name="booking_title" />
                             <field name="purpose" />
                         </group>
                         <group>
-                            <field name="start_datetime" />
-                            <field name="end_datetime" />
+                            <field name="start_datetime" string="Starts" options="{'show_seconds': False}" />
+                            <field name="end_datetime" string="Ends" options="{'show_seconds': False}" />
                         </group>
+                    </group>
+                    <group string="Resource Schedule" invisible="not preview_ready or not resource_id">
+                        <field name="schedule_hours" class="o_room_booking_schedule_hours" nolabel="1" colspan="2" />
+                        <div class="text-muted" colspan="2" invisible="schedule_booking_ids">No reservations for this day.</div>
+                        <field name="schedule_booking_ids" nolabel="1" colspan="2" invisible="not schedule_booking_ids">
+                            <list create="false" edit="false" delete="false" open_form_view="false">
+                                <field name="name" string="Reserved" />
+                                <field name="start_datetime" string="Starts" options="{'show_seconds': False}" />
+                                <field name="end_datetime" string="Ends" options="{'show_seconds': False}" />
+                                <field name="state" widget="badge" string="Status" decoration-warning="state == 'requested'" decoration-success="state == 'confirmed'" />
+                            </list>
+                        </field>
                     </group>
                 </sheet>
                 <footer>
-                    <button name="action_parse" type="object" string="Interpret Request" class="btn-secondary" />
-                    <button name="action_open_resource_calendar" type="object" string="View Resource Schedule" class="btn-secondary" />
-                    <button name="action_create_booking" type="object" string="Create Booking" class="btn-primary" />
+                    <button name="action_parse" type="object" string="Interpret Request"
+                            class="btn-primary o_room_booking_primary" invisible="preview_ready" />
+                    <button name="action_create_booking" type="object" string="Create Booking"
+                            class="btn-primary o_room_booking_primary" invisible="not preview_ready" />
+                    <button name="action_edit_request" type="object" string="Edit Request" class="btn-secondary" invisible="not preview_ready" />
                     <button string="Close" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
