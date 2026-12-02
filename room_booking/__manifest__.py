@@ -1,6 +1,6 @@
 {
     "name": "Roots Room and Equipment Booking",
-    "version": "18.0.1.6.0",
+    "version": "18.0.1.7.0",
     "summary": "Reserve shared rooms and equipment without schedule conflicts",
     "description": "Internal resource booking with availability checks, Calendar integration, and activity reminders.",
     "category": "Productivity/Calendar",
@@ -17,10 +17,12 @@
         "views/resource_views.xml",
         "views/menu.xml",
     ],
+    "demo": ["demo/bookings.xml"],
     "assets": {
         "web.assets_backend": [
             "room_booking/static/src/views/booking_calendar.js",
             "room_booking/static/src/views/booking_list.js",
+            "room_booking/static/src/views/slot_finder.js",
             "room_booking/static/src/views/booking_list.xml",
             "room_booking/static/src/views/booking_navbar.xml",
             "room_booking/static/src/scss/booking_workspace.scss",

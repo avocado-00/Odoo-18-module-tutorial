@@ -19,6 +19,14 @@ For a fresh laptop setup with Docker, follow the [project README](../README.md#r
 1. Install the addon and assign **Booking User** or **Booking Manager** under the user's access rights. Managers inherit user access. To convert a portal test account, sign in as an administrator and open its user form in developer mode (append `?debug=1` to the form URL). Under **Access Rights → User Type**, select **Internal User**, then choose **Booking User** under **Productivity** and save. Sign back in with the test account.
 2. As a Booking Manager, create resources. Set the timezone, available days, and local available-from/to hours. The default schedule is Monday–Friday, 09:00–17:00 in the manager's timezone.
 
+## Data model and scheduling
+
+Each `room.booking.resource` holds one room or piece of equipment, its time zone, and its weekly opening hours. Each `room.booking` links one organizer and one resource to a start, end, purpose, and state. Odoo stores timestamps in UTC. The reservation form displays the user's local time, and availability checks use the resource's local time. A confirmed booking links to one Calendar event. Chatter records the author and time of changes to the state, resource, and dates. The activity mixin assigns upcoming reminders to the organizer.
+
+**Find Next Slot** searches from the entered start through 90 local calendar dates. It preserves the requested duration, skips closed hours and active reservations, and fills the earliest available start and end into the form. The user reviews and saves the suggestion. Saving checks availability again in case another person reserved the slot first.
+
+**Trade-off for the assessment.** We chose direct slot suggestions over paid LLM-based text entry. The reviewer can run the entire flow locally with no API key, credits, or external service. The helper solves one specific problem: given this resource, start, and duration, when can I book it? Users enter the booking details in the standard form.
+
 ## Design decisions and trade-offs
 
 - **Native Odoo views.** The list opens first for fast scanning and filtering. Status badges pair text with color. The calendar shows Requested and Confirmed reservations with a color and filter for each resource. The list includes Completed and Cancelled bookings for reference.
@@ -46,3 +54,10 @@ Sign in as a Booking Manager, set your user time zone to Asia/Bangkok, and choos
 | Calendar and lifecycle | Confirm the first booking. Switch from list to the weekly Calendar and navigate to that Monday. Verify the room and time. Open the booking form's linked Odoo Calendar event. Cancel the booking and verify the event is removed and the room can be rebooked at 10:00. Confirm the Huddle Room booking and select **Mark Completed**. Both closed bookings remain searchable in the list. |
 | Permissions and deletion | In Settings, assign a second internal account **Booking User**. Sign in as that user in a private browser window. Read the manager's schedule, create and edit your own booking, and check that editing someone else's booking and deleting bookings are restricted. Back as manager, delete a disposable test booking from its action menu. |
 | In-app reminder | During an open window, confirm a free booking starting 15–20 minutes from now. The organizer gets a to-do in the booking's chatter. Cancel it and verify the pending reminder disappears. To exercise the scheduled path, confirm more than 30 minutes ahead, leave Odoo running, and check again during the last 15 minutes before the start. The scheduler runs every 15 minutes. If testing after hours, use a temporary resource open on the current day and covering the test slot. |
+
+## Reviewer walkthrough
+
+1. Follow the fresh reviewer demo instructions in the project README. Set your user time zone to Asia/Bangkok. Open **ERP project review** to find the sample Monday and its 10:00–11:00 reservation in Conference Room A.
+2. Click **New Booking**. For that room and date enter 10:30–11:30 and click **Find Next Slot**. Expect 11:00–12:00. Enter a title and purpose, then save. The adjacent bookings should both appear on the schedule.
+3. Open the new booking and confirm it. Change its dates to a free time, save, then cancel. Inspect the chatter for the actor and the changes. Start another booking in the cancelled slot and check that the finder accepts it.
+4. Try Friday 16:00–18:00 in the same room. Saving should reject the closing-time overrun. Click **Find Next Slot** and verify that the two-hour suggestion falls within the next open day's hours.

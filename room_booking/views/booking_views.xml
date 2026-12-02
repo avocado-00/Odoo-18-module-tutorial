@@ -88,6 +88,7 @@
                         <group string="Schedule">
                             <field name="start_datetime" string="Starts" options="{'show_seconds': False}" readonly="state in ('cancelled', 'completed')" />
                             <field name="end_datetime" string="Ends" options="{'show_seconds': False}" readonly="state in ('cancelled', 'completed')" />
+                            <widget name="room_booking_slot_finder" invisible="state not in ('requested', 'confirmed')" />
                             <field name="duration_hours" widget="float_time" />
                             <field name="calendar_event_id" readonly="1" invisible="not calendar_event_id" />
                         </group>

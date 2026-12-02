@@ -168,7 +168,7 @@ class RoomBooking(models.Model):
                 ("end_datetime", ">", booking.start_datetime),
             ])
             if conflict:
-                raise ValidationError("This resource already has a booking during that time.")
+                raise ValidationError("This resource already has a booking during that time. Use Find Next Slot to suggest a free time.")
 
     @api.model
     def _lock_resources(self, resource_ids):

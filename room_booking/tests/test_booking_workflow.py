@@ -110,3 +110,52 @@ class TestBookingWorkflow(TransactionCase):
         self.assertFalse(booking.activity_ids)
         self.assertFalse(booking.reminder_sent)
         self.assertEqual(self.bookings.create(self.booking_values).state, "requested")
+
+    def test_next_slot_respects_adjacent_bookings_and_cancellation(self):
+        first = self.bookings.create(self.booking_values)
+        hour = timedelta(hours=1)
+        second = self.bookings.create({
+            **self.booking_values, "start_datetime": self.start + hour,
+            "end_datetime": self.start + 2 * hour,
+        })
+        slot = self.bookings.suggest_next_slot(self.resource.id, self.start, self.start + hour)
+        self.assertEqual(fields.Datetime.to_datetime(slot[0]), self.start + 2 * hour)
+        first.action_cancel()
+        slot = self.bookings.suggest_next_slot(self.resource.id, self.start, self.start + hour)
+        self.assertEqual(fields.Datetime.to_datetime(slot[0]), self.start)
+        self.assertEqual(second.suggest_next_slot(self.resource.id, second.start_datetime, second.end_datetime),
+                         list(map(fields.Datetime.to_string, (second.start_datetime, second.end_datetime))))
+        self.assertEqual(self.bookings.search_count([("resource_id", "=", self.resource.id)]), 2)
+
+    def test_next_slot_preserves_duration_across_closed_weekend(self):
+        friday = self.start + timedelta(days=4, hours=6)  # 16:00 Bangkok
+        end = friday + timedelta(hours=2)
+        with self.assertRaisesRegex(ValidationError, "Choose a time within"):
+            with self.cr.savepoint():
+                self.bookings.create({**self.booking_values, "start_datetime": friday, "end_datetime": end})
+        slot = self.bookings.suggest_next_slot(self.resource.id, friday, end)
+        monday = self.start + timedelta(days=7, hours=-1)
+        self.assertEqual(list(map(fields.Datetime.to_datetime, slot)), [monday, monday + (end - friday)])
+        with self.assertRaisesRegex(UserError, "No slot"):
+            self.bookings.suggest_next_slot(self.resource.id, friday, friday + timedelta(days=1))
+
+    def test_confirm_tracks_actor_and_state_in_chatter(self):
+        booking = self.bookings.create(self.booking_values)
+        self.env.cr.precommit.run()
+        booking.action_confirm()
+        self.env.cr.precommit.run()
+        changes = booking.sudo().message_ids.filtered(lambda message: "state" in message.tracking_value_ids.field_id.mapped("name"))
+        self.assertTrue(changes)
+        self.assertEqual(changes[0].author_id, self.user.partner_id)
+
+    def test_next_slot_uses_elapsed_duration_through_clock_change(self):
+        self.resource.write({
+            "timezone": "America/New_York", "sunday": True,
+            "availability_start": 1, "availability_end": 4,
+        })
+        # On the spring-forward Sunday the three clock hours span two real hours.
+        start = datetime(2030, 3, 10, 6)
+        end = start + timedelta(hours=3)
+        slot = self.bookings.suggest_next_slot(self.resource.id, start, end)
+        self.assertEqual(list(map(fields.Datetime.to_datetime, slot)),
+                         [datetime(2030, 3, 11, 5), datetime(2030, 3, 11, 8)])

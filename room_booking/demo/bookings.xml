@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_booking_review" model="room.booking">
+        <field name="name">ERP project review</field>
+        <field name="resource_id" ref="resource_conference_room_a"/>
+        <field name="purpose">ERP project review with the implementation team</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="start_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=3, minute=0, second=0, microsecond=0)"/>
+        <field name="end_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=4, minute=0, second=0, microsecond=0)"/>
+    </record>
+    <record id="demo_booking_workshop" model="room.booking">
+        <field name="name">Implementation workshop</field>
+        <field name="resource_id" ref="resource_huddle_room"/>
+        <field name="purpose">Implementation workshop with the implementation team</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="start_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=6, minute=0, second=0, microsecond=0)"/>
+        <field name="end_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+    </record>
+    <record id="demo_booking_training" model="room.booking">
+        <field name="name">Training presentation</field>
+        <field name="resource_id" ref="resource_portable_projector"/>
+        <field name="purpose">Training presentation with the implementation team</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="start_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=6, minute=0, second=0, microsecond=0)"/>
+        <field name="end_datetime" eval="(datetime.now() + relativedelta(days=1, weekday=0)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+    </record>
+    <function model="room.booking" name="action_confirm" eval="[[ref('demo_booking_review')]]"/>
+</odoo>
