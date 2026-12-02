@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
@@ -111,36 +110,3 @@ class TestBookingWorkflow(TransactionCase):
         self.assertFalse(booking.activity_ids)
         self.assertFalse(booking.reminder_sent)
         self.assertEqual(self.bookings.create(self.booking_values).state, "requested")
-
-    def test_quick_book_interprets_without_saving_and_requires_review(self):
-        wizard = self.env["room.booking.assistant"].with_user(self.user).create({
-            "prompt": "Reserve Conference Room from 10 to 11 AM on January 7 for a project review.",
-        })
-        with self.assertRaises(UserError):
-            wizard.action_create_booking()
-
-        response = {
-            "resource": self.resource.name,
-            "title": "AI proposal",
-            "start": "2030-01-07T10:00:00",
-            "end": "2030-01-07T11:00:00",
-            "purpose": "Review the project",
-        }
-        with patch.dict("os.environ", {"ROOM_BOOKING_OPENAI_API_KEY": "test"}), patch(
-            "odoo.addons.room_booking.wizard.booking_assistant.requests.post"
-        ) as post:
-            post.return_value.json.return_value = {"choices": [{"message": {"content": json.dumps(response)}}]}
-            wizard.action_parse()
-        self.assertTrue(wizard.preview_ready)
-        self.assertEqual(wizard.start_datetime, self.start)
-        self.assertFalse(self.bookings.search_count([("resource_id", "=", self.resource.id)]))
-
-        wizard.booking_title = "Reviewed project plan"
-        result = wizard.action_create_booking()
-        booking = self.bookings.browse(result["res_id"])
-        self.assertEqual(booking.name, "Reviewed project plan")
-        self.assertEqual(booking.state, "requested")
-
-        wizard.action_edit_request()
-        with self.assertRaises(UserError):
-            wizard.action_create_booking()

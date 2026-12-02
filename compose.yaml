@@ -26,9 +26,6 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: ${ROOM_BOOKING_DB_PASSWORD:-local-room-booking}
-      ROOM_BOOKING_OPENAI_API_KEY: ${ROOM_BOOKING_OPENAI_API_KEY:-}
-      ROOM_BOOKING_OPENAI_BASE_URL: ${ROOM_BOOKING_OPENAI_BASE_URL:-https://api.openai.com/v1/chat/completions}
-      ROOM_BOOKING_OPENAI_MODEL: ${ROOM_BOOKING_OPENAI_MODEL:-gpt-4o-mini}
     depends_on:
       db:
         condition: service_healthy

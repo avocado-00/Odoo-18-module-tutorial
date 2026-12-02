@@ -32,7 +32,6 @@
         <field name="arch" type="xml">
             <list string="Bookings" js_class="room_booking_list" default_order="start_datetime asc">
                 <header>
-                    <button name="%(action_booking_assistant)d" type="action" string="Quick Book" display="always" />
                 </header>
                 <field name="name" string="Booking" />
                 <field name="resource_id" />
@@ -119,7 +118,7 @@
         <field name="context">{'search_default_upcoming': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No bookings match these filters.</p>
-            <p>Choose New Booking to reserve a resource, or use Quick Book to describe your request.</p>
+            <p>Choose New Booking to reserve a resource.</p>
         </field>
     </record>
     <record id="action_room_booking_list_view" model="ir.actions.act_window.view">

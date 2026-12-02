@@ -3,4 +3,3 @@ access_room_booking_user,room.booking user,model_room_booking,room_booking.group
 access_room_booking_manager,room.booking manager,model_room_booking,room_booking.group_room_booking_manager,1,1,1,1
 access_booking_resource_user,room.booking.resource user,model_room_booking_resource,room_booking.group_room_booking_user,1,0,0,0
 access_booking_resource_manager,room.booking.resource manager,model_room_booking_resource,room_booking.group_room_booking_manager,1,1,1,1
-access_booking_assistant_user,room.booking.assistant user,model_room_booking_assistant,room_booking.group_room_booking_user,1,1,1,1
