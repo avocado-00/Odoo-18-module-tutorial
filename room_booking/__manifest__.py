@@ -1,6 +1,6 @@
 {
     "name": "Roots Room and Equipment Booking",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.4.0",
     "summary": "Reserve shared rooms and equipment without schedule conflicts",
     "description": "Internal resource booking with availability checks, Calendar integration, an AI booking assistant, and activity reminders.",
     "category": "Productivity/Calendar",
@@ -26,6 +26,7 @@
             "room_booking/static/src/scss/booking_workspace.scss",
         ],
     },
+    "post_init_hook": "post_init_hook",
     "application": True,
     "installable": True,
 }
