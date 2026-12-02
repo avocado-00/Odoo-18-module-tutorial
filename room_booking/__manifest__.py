@@ -1,6 +1,6 @@
 {
     "name": "Roots Room and Equipment Booking",
-    "version": "18.0.1.4.0",
+    "version": "18.0.1.5.0",
     "summary": "Reserve shared rooms and equipment without schedule conflicts",
     "description": "Internal resource booking with availability checks, Calendar integration, an AI booking assistant, and activity reminders.",
     "category": "Productivity/Calendar",
@@ -12,6 +12,7 @@
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/ir_cron.xml",
+        "data/booking_resources.xml",
         "views/booking_assistant_views.xml",
         "views/booking_views.xml",
         "views/resource_views.xml",
