@@ -5,6 +5,10 @@ This repository contains two standalone Odoo 18 addons:
 - [`room_booking/`](room_booking/README.md) — internal room and equipment booking with availability and overlap enforcement, Calendar integration, and scheduled in-app reminders.
 - [`poll/`](poll/README.md) — a small polling application built while following the Odoo 18 module tutorial.
 
+## Assessment reviewer guide
+
+Start with the booking addon. **Save** holds the resource in Requested state. **Confirm** creates the linked Odoo Calendar event. To resolve a conflict, **Find Next Slot** keeps the resource and duration and proposes the first available time. The addon runs locally without an AI service. The module README explains the permission model, concurrency checks, reminder timing, and intentional scope limits. [Design decisions and trade-offs](room_booking/README.md#design-decisions-and-trade-offs) · [Reviewer walkthrough](room_booking/README.md#reviewer-walkthrough)
+
 ## Run Roots Booking on your laptop
 
 1. Install and start Docker Desktop on Windows or macOS. On Linux, use Docker Engine with the Compose plugin. Open PowerShell on Windows or a terminal on macOS or Linux. Extract the project ZIP or check out the project locally, then open the folder containing `compose.yaml`. [Docker installation guide](https://docs.docker.com/get-started/get-docker/)
